@@ -41,6 +41,7 @@ Este archivo es el punto de continuidad para el trabajo técnico. Describe únic
 
 Implementado en código:
 - Suscripción al topic público de laboratorio `venue:learning:orders`.
+- ACK habilitado (`broadcast.ack: true`) para esperar confirmación de recepción del servidor Realtime al publicar.
 - Publicación de pedidos sintéticos mediante Broadcast.
 - Recepción de `order.created` y `order.status_changed`.
 - Actualización de las vistas que reciben esos mensajes.
@@ -52,6 +53,7 @@ Pendiente de verificación:
 - Comprobar su recepción en Cocina/Explorer del navegador B.
 - Cambiar su estado desde B y confirmar la recepción en A.
 - Registrar cualquier error de suscripción, envío o recepción y corregirlo.
+- Confirmar que el ACK del servidor no se confunde con el callback de recepción del navegador destinatario.
 
 Limitaciones deliberadas:
 - El topic es público.
