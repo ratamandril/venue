@@ -13,7 +13,8 @@ Este archivo es el punto de continuidad para el trabajo técnico. Describe únic
 2. `PROJECT-DECISIONS.md`: decisiones acordadas después de la especificación.
 3. `PRODUCT-SCREEN-MAP.md`: mapa de pantallas del MVP.
 4. `REALTIME-ARCHITECTURE.md`: arquitectura del primer laboratorio Broadcast.
-5. Este archivo: estado y próximos pasos verificables.
+5. `TESTING-REALTIME-0.1.md`: procedimiento de prueba entre dos navegadores.
+6. Este archivo: estado y próximos pasos verificables.
 
 ## Infraestructura verificada
 
@@ -43,16 +44,25 @@ Implementado en código:
 - Suscripción al topic público de laboratorio `venue:learning:orders`.
 - ACK habilitado (`broadcast.ack: true`) para esperar confirmación de recepción del servidor Realtime al publicar.
 - Publicación de pedidos sintéticos mediante Broadcast.
+- ACK de Broadcast activado: `channel.send()` espera confirmación del servidor Realtime.
+- Event Stream diferencia `server_acknowledged` de `callback_received_by_this_client`.
 - Recepción de `order.created` y `order.status_changed`.
 - Actualización de las vistas que reciben esos mensajes.
 - Event Stream local que diferencia mensajes publicados, recibidos y simulación local.
 
-Pendiente de verificación:
+Comprobaciones realizadas en este entorno:
+- Sintaxis JavaScript de `src/main.js`: PASS.
+- Sintaxis JavaScript de `src/realtime.js`: PASS.
+- Configuración `broadcast.ack: true` presente: PASS.
+- Distinción de ACK del servidor y callback del receptor en Event Stream: PASS.
+
+Pendiente de verificación funcional en navegador:
 - Abrir dos navegadores independientes.
 - Publicar un pedido desde Operations en el navegador A.
 - Comprobar su recepción en Cocina/Explorer del navegador B.
 - Cambiar su estado desde B y confirmar la recepción en A.
 - Registrar cualquier error de suscripción, envío o recepción y corregirlo.
+- Procedimiento reproducible documentado en `TESTING-REALTIME-0.1.md`.
 - Confirmar que el ACK del servidor no se confunde con el callback de recepción del navegador destinatario.
 
 Limitaciones deliberadas:
