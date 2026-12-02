@@ -23,7 +23,7 @@ export function connectRealtime({ onStatus, onMessage }) {
 
   let status = "CONNECTING";
   const channel = client.channel(TOPIC, {
-    config: { broadcast: { self: false } }
+    config: { broadcast: { self: false, ack: true } }
   });
 
   channel
