@@ -11,7 +11,7 @@ Verificar una comunicación Broadcast real entre dos navegadores antes de introd
 - Topic: `venue:learning:orders`.
 - Tipo de canal: público, únicamente para datos sintéticos de laboratorio.
 - Eventos: `order.created` y `order.status_changed`.
-- El cliente que publica no recibe su propio Broadcast (`self: false)); actualiza su propia vista local después de que `channel.send()` confirme `ok`.
+- El cliente que publica no recibe su propio Broadcast (`self: false`); actualiza su propia vista local después de que `channel.send()` reciba el ACK del servidor (`ack: true`).
 - Los demás clientes actualizan su estado en el callback de Broadcast.
 
 ## Flujo observado
@@ -33,6 +33,8 @@ Browser B (Kitchen)       Browser C (Operations / Explorer)
 ```
 
 Este flujo es cliente → Realtime → cliente. **No escribe en PostgreSQL**.
+
+La opción `ack: true` hace que la promesa de `channel.send()` espere una confirmación del servidor Realtime. Esa confirmación solo prueba que el servicio recibió el mensaje; no prueba que otro cliente lo haya recibido o procesado. Para probar la entrega, debe observarse el callback `received` en el segundo navegador.
 
 ## Contrato de eventos
 
@@ -74,6 +76,7 @@ Los payloads son ejemplos sintéticos. No se deben enviar datos personales ni in
 3. Los payloads no son persistentes en PostgreSQL. Una pestaña que se abre después no reconstruye el historial.
 4. El Event Stream muestra publicaciones de la interfaz y mensajes observados por sus callbacks. No es telemetría interna del clúster.
 5. El cliente actual no tiene autenticación todavía.
+6. El ACK del emisor y la recepción del destinatario se observan por separado.
 
 ## Siguiente hito
 
