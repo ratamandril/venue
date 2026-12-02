@@ -14,6 +14,18 @@ VenueLive is an educational real-time operations application for a multi-activit
 
 This milestone intentionally uses an ephemeral public Broadcast topic and synthetic order data. It does not yet persist orders in PostgreSQL and must not be used for real customer data.
 
+## Product documentation and project continuity
+
+Read these documents before making implementation decisions:
+
+1. [Original product and educational architecture specification v0.1](docs/PRODUCT-SPECIFICATION-v0.1.md)
+2. [Accepted decisions after v0.1](docs/PROJECT-DECISIONS.md)
+3. [Current development status and next steps](docs/DEVELOPMENT-STATUS.md)
+4. [Product screen map](docs/PRODUCT-SCREEN-MAP.md)
+5. [Realtime architecture for milestone 0.1](docs/REALTIME-ARCHITECTURE.md)
+
+`DEVELOPMENT-STATUS.md` is the working handoff: update it whenever a milestone is implemented or verified. Preserve the original specification and record scope changes in `PROJECT-DECISIONS.md`.
+
 ## Requirements
 
 - A modern browser.
