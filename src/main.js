@@ -84,7 +84,12 @@ function addEvent({ event, payload, direction }) {
     direction,
     createdAt: new Date().toISOString(),
     topic: TOPIC,
-    transport: state.mode === "realtime" ? "Supabase Realtime Broadcast" : "Simulación local"
+    transport: state.mode === "realtime" ? "Supabase Realtime Broadcast" : "Simulación local",
+    confirmation: direction === "received"
+      ? "callback_received_by_this_client"
+      : direction === "sent" && state.mode === "realtime"
+        ? "server_acknowledged"
+        : "local_simulation"
   };
   state.events.unshift(entry);
   state.selectedEventId = entry.id;
@@ -196,12 +201,12 @@ function renderEvents() {
   list.innerHTML = state.events.length ? state.events.map((entry) => `
     <button class="event-row ${entry.id === state.selectedEventId ? "selected" : ""}" data-event-id="${escapeHtml(entry.id)}">
       <span class="event-direction ${entry.direction}">${entry.direction === "received" ? "↓" : entry.direction === "sent" ? "↑" : "·"}</span>
-      <span class="event-summary"><strong>${escapeHtml(entry.event)}</strong><small>${escapeHtml(entry.topic)} · ${entry.direction === "received" ? "recibido" : entry.direction === "sent" ? "publicado" : "simulación local"}</small></span>
+      <span class="event-summary"><strong>${escapeHtml(entry.event)}</strong><small>${escapeHtml(entry.topic)} · ${entry.confirmation === "callback_received_by_this_client" ? "callback recibido" : entry.confirmation === "server_acknowledged" ? "ACK del servidor" : "simulación local"}</small></span>
       <time>${new Date(entry.createdAt).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</time>
     </button>`).join("") : "Todavía no hay eventos.";
   const selected = state.events.find((entry) => entry.id === state.selectedEventId);
   $("#payload-view").textContent = selected
-    ? JSON.stringify({ event: selected.event, topic: selected.topic, direction: selected.direction, transport: selected.transport, payload: selected.payload }, null, 2)
+    ? JSON.stringify({ event: selected.event, topic: selected.topic, direction: selected.direction, transport: selected.transport, confirmation: selected.confirmation, payload: selected.payload }, null, 2)
     : "Selecciona un evento para inspeccionar el JSON.";
 }
 
