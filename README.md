@@ -22,9 +22,12 @@ This milestone intentionally uses an ephemeral public Broadcast topic and synthe
 
 ## Configure
 
-1. Copy `config.example.js` to `config.js`.
-2. Set `supabaseUrl` and `publishableKey` in `config.js`.
-3. Never put a Supabase secret key or service-role key in browser code.
+1. Copy `config.example.js` to `config.js` (PowerShell: `Copy-Item config.example.js config.js`).
+2. The example already points to the VenueLive project and contains its publishable key.
+3. `config.js` is ignored by Git so local configuration can be changed without committing it.
+4. Never put a Supabase secret key or service-role key in browser code.
+
+The `sb_publishable_...` value is intended to be public in browser applications. It does not grant user-level permissions: keep Row Level Security enabled and add explicit policies before exposing business data.
 
 ## Run locally
 
