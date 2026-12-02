@@ -23,6 +23,7 @@ Read these documents before making implementation decisions:
 3. [Current development status and next steps](docs/DEVELOPMENT-STATUS.md)
 4. [Product screen map](docs/PRODUCT-SCREEN-MAP.md)
 5. [Realtime architecture for milestone 0.1](docs/REALTIME-ARCHITECTURE.md)
+6. [Two-browser Realtime test procedure](docs/TESTING-REALTIME-0.1.md)
 
 `DEVELOPMENT-STATUS.md` is the working handoff: update it whenever a milestone is implemented or verified. Preserve the original specification and record scope changes in `PROJECT-DECISIONS.md`.
 
