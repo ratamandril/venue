@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#15241f" />
+  <meta name="description" content="VenueLive — laboratorio de comunicación en tiempo real para operaciones de un local de eventos." />
+  <title>VenueLive · Realtime Lab</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+  <script src="./config.js" onerror="window.VENUE_CONFIG = null"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="VenueLive inicio">
+        <span class="brand-mark">V</span>
+        <span><strong>VenueLive</strong><small>OPERATIONS LAB</small></span>
+      </a>
+      <div class="nav-label">OPERACIÓN</div>
+      <nav class="nav-group" aria-label="Operación">
+        <button class="nav-item active" data-view="operations"><span class="nav-glyph">◫</span> Resumen</button>
+        <button class="nav-item" data-view="kitchen"><span class="nav-glyph">▤</span> Cocina <span class="nav-count" id="nav-pending">0</span></button>
+      </nav>
+      <div class="nav-label">INVESTIGACIÓN</div>
+      <nav class="nav-group" aria-label="Investigación">
+        <button class="nav-item" data-view="explorer"><span class="nav-glyph">⌘</span> Realtime Explorer</button>
+      </nav>
+      <div class="sidebar-foot">
+        <span class="live-dot" id="sidebar-dot"></span>
+        <div><strong id="sidebar-connection">Sin conexión</strong><small id="sidebar-mode">Preparando cliente Realtime</small></div>
+      </div>
+      <div class="sidebar-version">VENUE / REALTIME MILESTONE 0.1</div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="breadcrumb"><span>VENUE</span><b>/</b><strong id="current-section">Resumen</strong></div>
+        <div class="topbar-right">
+          <span class="connection-pill" id="connection-pill"><i></i><span id="connection-label">Conectando</span></span>
+          <span class="session-label">Canal <code>venue:learning:orders</code></span>
+        </div>
+      </header>
+
+      <section class="view active" id="view-operations">
+        <div class="page-heading">
+          <div><div class="eyebrow">OPERACIÓN / ESTABLECIMIENTO</div><h1>Resumen operativo</h1><p>Una jornada, varias actividades y operaciones que deben mantenerse sincronizadas.</p></div>
+          <button class="button button-primary" id="create-order">＋ Simular pedido QR</button>
+        </div>
+        <div class="notice" id="mode-notice"><span>i</span><div><strong>Prueba de Broadcast.</strong> Los pedidos de este hito son datos sintéticos y efímeros. Todavía no se guardan en PostgreSQL.</div></div>
+        <div class="metric-grid">
+          <article class="metric-card"><span>Pedidos recibidos</span><strong id="metric-total">0</strong><small>En esta sesión de navegador</small></article>
+          <article class="metric-card"><span>Pendientes</span><strong id="metric-pending">0</strong><small>Esperando cocina</small></article>
+          <article class="metric-card"><span>En preparación</span><strong id="metric-preparing">0</strong><small>En proceso</small></article>
+          <article class="metric-card"><span>Listos</span><strong id="metric-ready">0</strong><small>Esperando entrega</small></article>
+        </div>
+        <div class="content-grid">
+          <section class="panel">
+            <div class="panel-heading"><div><h2>Actividades de hoy</h2><p>Programación simultánea por espacio</p></div><span class="soft-tag green">Jornada activa</span></div>
+            <div class="schedule-list">
+              <div class="schedule-row"><time>18:00–23:00</time><span class="schedule-marker green"></span><div><strong>Servicio de comida</strong><small>Comedor principal · Menú del día</small></div><span class="state-tag green">En curso</span></div>
+              <div class="schedule-row"><time>19:00–22:00</time><span class="schedule-marker violet"></span><div><strong>Noche de karaoke</strong><small>Escenario · Cola de canciones</small></div><span class="state-tag green">En curso</span></div>
+              <div class="schedule-row"><time>20:00–21:30</time><span class="schedule-marker amber"></span><div><strong>Concurso de trivia</strong><small>Patio · Participantes inscritos</small></div><span class="state-tag amber">Preparación</span></div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><div><h2>Ruta del primer laboratorio</h2><p>Broadcast cliente a cliente</p></div><span class="soft-tag">En vivo</span></div>
+            <div class="mini-flow">
+              <div><b>QR / cliente</b><small>Publica el evento</small></div><span>→</span><div class="flow-focus"><b>Realtime</b><small>Distribuye Broadcast</small></div><span>→</span><div><b>Cocina</b><small>Recibe el pedido</small></div>
+            </div>
+            <div class="panel-note">Este primer recorrido no pasa por PostgreSQL. La persistencia se incorporará en el siguiente hito.</div>
+            <button class="button button-secondary full" data-view="explorer">Inspeccionar arquitectura ↗</button>
+          </section>
+        </div>
+        <section class="panel orders-panel">
+          <div class="panel-heading"><div><h2>Pedidos observados</h2><p>Pedidos creados o recibidos desde esta sesión</p></div><button class="text-button" data-view="kitchen">Abrir cocina ↗</button></div>
+          <div id="operations-orders" class="order-list empty-state">Aún no hay pedidos. Pulsa «Simular pedido QR» para publicar el primero.</div>
+        </section>
+      </section>
+
+      <section class="view" id="view-kitchen">
+        <div class="page-heading">
+          <div><div class="eyebrow">OPERACIÓN / PRODUCCIÓN</div><h1>Panel de cocina</h1><p>La cocina recibe los pedidos por el canal compartido y publica sus cambios de estado.</p></div>
+          <button class="button button-secondary" data-view="explorer">Ver Event Stream ↗</button>
+        </div>
+        <div class="notice"><span>i</span><div><strong>Sincronización multi-cliente.</strong> Abre VenueLive en dos navegadores: crea un pedido en uno y observa cómo aparece en el otro.</div></div>
+        <div class="kitchen-board">
+          <section class="kitchen-column"><div class="column-heading"><span class="column-dot pending"></span><h2>Pendientes</h2><b id="count-pending">0</b></div><div id="column-pending" class="column-content empty-state">No hay pedidos pendientes.</div></section>
+          <section class="kitchen-column"><div class="column-heading"><span class="column-dot preparing"></span><h2>Preparando</h2><b id="count-preparing">0</b></div><div id="column-preparing" class="column-content empty-state">No hay pedidos en preparación.</div></section>
+          <section class="kitchen-column"><div class="column-heading"><span class="column-dot ready"></span><h2>Listos</h2><b id="count-ready">0</b></div><div id="column-ready" class="column-content empty-state">No hay pedidos listos.</div></section>
+        </div>
+      </section>
+
+      <section class="view explorer-view" id="view-explorer">
+        <div class="page-heading">
+          <div><div class="eyebrow">INVESTIGACIÓN / OBSERVABILIDAD</div><h1>Realtime Explorer</h1><p>Inspecciona los mensajes Broadcast que esta aplicación publica y recibe.</p></div>
+          <span class="source-badge" id="event-source">ESPERANDO CONEXIÓN</span>
+        </div>
+        <div class="explorer-warning"><strong>Alcance de observación:</strong> el Event Stream registra publicaciones realizadas por esta interfaz y callbacks recibidos desde Realtime. No es telemetría del clúster. La ruta resaltada es cliente → Realtime → cliente; PostgreSQL aún no participa.</div>
+        <div class="explorer-grid">
+          <section class="topology-panel">
+            <div class="panel-heading"><div><h2>Topology canvas</h2><p>Selecciona un nodo para inspeccionar su función</p></div><span class="soft-tag">Modelo de la aplicación</span></div>
+            <div class="topology">
+              <button class="topology-node node-client selected" data-node="client"><small>EMISOR</small><strong>Cliente QR</strong><span>Navegador A</span></button>
+              <div class="topology-arrow"><span>Broadcast</span><b>→</b></div>
+              <button class="topology-node node-realtime" data-node="realtime"><small>TRANSPORTE</small><strong>Supabase Realtime</strong><span>WebSocket · Channel</span></button>
+              <div class="topology-branches"><span>↙</span><span>↘</span></div>
+              <div class="topology-receivers">
+                <button class="topology-node node-kitchen" data-node="kitchen"><small>RECEPTOR</small><strong>Cocina</strong><span>Navegador B</span></button>
+                <button class="topology-node node-operations" data-node="operations"><small>RECEPTOR</small><strong>Operations</strong><span>Navegador B</span></button>
+              </div>
+              <div class="topology-db"><span>POSTGRESQL</span><strong>Persistencia aún no conectada</strong><small>Se incorpora en el siguiente hito</small></div>
+            </div>
+          </section>
+          <aside class="inspector-panel">
+            <div class="panel-heading"><div><h2>Inspector</h2><p>Detalle del elemento seleccionado</p></div></div>
+            <span class="inspector-kind" id="inspector-kind">EMISOR</span>
+            <h3 id="inspector-title">Cliente QR</h3>
+            <p id="inspector-description">Representa el navegador que origina un pedido de prueba y publica un mensaje Broadcast.</p>
+            <div class="inspector-meta"><span>Topic</span><code>venue:learning:orders</code></div>
+            <div class="inspector-meta"><span>Visibilidad</span><b>Público (demostración)</b></div>
+          </aside>
+        </div>
+        <section class="panel event-panel">
+          <div class="panel-heading"><div><h2>Event Stream</h2><p>Mensajes publicados y callbacks recibidos por esta sesión</p></div><button class="text-button" id="clear-events">Limpiar</button></div>
+          <div class="event-layout">
+            <div id="event-list" class="event-list empty-state">Todavía no hay eventos.</div>
+            <div class="payload-panel"><div class="payload-title">PAYLOAD INSPECTOR</div><pre id="payload-view">Selecciona un evento para inspeccionar el JSON.</pre></div>
+          </div>
+        </section>
+      </section>
+      <footer class="app-footer"><span>VenueLive · Laboratorio educativo</span><span>Milestone 0.1 · Broadcast real · Datos sintéticos</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

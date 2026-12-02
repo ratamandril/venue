@@ -1,0 +1,11 @@
+# Local Supabase configuration (never commit local credentials)
+config.js
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
